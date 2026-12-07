@@ -344,8 +344,23 @@ if not df.empty:
         title="Project Timelines (working days only)"
     )
     fig.update_yaxes(autorange="reversed")
-    fig.update_layout(height=600, xaxis_title="Date", showlegend=True)
-    st.plotly_chart(fig, use_container_width=True)
+    # Default view ~1 week around today
+    today = datetime.today()
+    fig.update_xaxes(
+        range=[today - timedelta(days=3), today + timedelta(days=4)],
+        rangeslider_visible=False
+    )
+    fig.update_layout(
+        height=700,
+        xaxis_title="Date",
+        showlegend=True,
+        dragmode="pan"
+    )
+    st.plotly_chart(
+        fig,
+        use_container_width=True,
+        config={"scrollZoom": True, "displayModeBar": True}
+    )
 else:
     st.info("No projects to display.")
 
