@@ -363,6 +363,26 @@ if is_admin:
                 m = re.search(r"(Allhoff|Chuchian|Kane|Lum|Moody|Steele|Vardeman)", fname, re.I)
                 if m:
                     cust = m.group(1).capitalize()
+            # Known correct start dates (override if extraction is wrong)
+            known_starts = {
+                "Allhoff": "2027-01-13",
+                "Chuchian": "2026-03-17",
+                "Kane": "2027-01-04",
+                "Lum": "2027-02-24",
+                "Moody": "2026-02-15",
+                "Steele": "2027-02-03",
+                "Vardeman": "2027-01-25"
+            }
+            if cust in known_starts:
+                start = known_starts[cust]
+                # Rebuild phase dates from the correct start
+                if phases:
+                    current = start
+                    for ph in phases:
+                        days = max(1, round((datetime.strptime(ph["end"], "%Y-%m-%d") - datetime.strptime(ph["start"], "%Y-%m-%d")).days))
+                        ph["start"] = current
+                        ph["end"] = add_working_days(current, days)
+                        current = ph["end"]
             if phases:
                 # Force unique name if extraction failed
                 if cust in ("Uploaded", "", None) or cust.lower() in ("uploaded", "lum"):
