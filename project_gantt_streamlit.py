@@ -350,84 +350,71 @@ if is_admin:
                 st.error("No phases found. Sample text:")
                 st.code(sample)
 
-# Chart
+# Chart - Discrete day calendar (weekends half width)
 df = projects_to_df(st.session_state.projects)
-if not df.empty:
-    # Split phases into weekday-only segments so bars don't cover weekends
-    split_rows = []
-    for _, row in df.iterrows():
-        start = datetime.strptime(row["Start"], "%Y-%m-%d")
-        end = datetime.strptime(row["End"], "%Y-%m-%d")
-        current = start
-        seg_start = None
-        while current < end:
-            if current.weekday() < 5:  # weekday
-                if seg_start is None:
-                    seg_start = current
-            else:
-                if seg_start is not None:
-                    split_rows.append({**row.to_dict(), "Start": seg_start.strftime("%Y-%m-%d"), "End": current.strftime("%Y-%m-%d")})
-                    seg_start = None
-            current += timedelta(days=1)
-        if seg_start is not None:
-            split_rows.append({**row.to_dict(), "Start": seg_start.strftime("%Y-%m-%d"), "End": end.strftime("%Y-%m-%d")})
-    df_split = pd.DataFrame(split_rows) if split_rows else df
 
-    fig = px.timeline(
-        df_split,
-        x_start="Start",
-        x_end="End",
-        y="Customer",
-        color="Phase",
-        color_discrete_map={r["Phase"]: r["Color"] for _, r in df_split.iterrows()},
-        hover_data=["Phase", "Start", "End", "Est Days", "Sub", "Emp"],
-        text="Phase",
-        title="Project Timelines — Calendar View (weekdays only)"
-    )
-    fig.update_traces(textposition="inside", textfont_size=9, insidetextanchor="middle")
-    fig.update_yaxes(autorange="reversed")
-
-    # Default view focused on current week
-    today = datetime.today().replace(hour=0, minute=0, second=0, microsecond=0)
-    start_view = today - timedelta(days=today.weekday())
-    end_view = start_view + timedelta(days=6)
-
-    # Grey out weekends aligned to midnight
-    shapes = []
-    d = (start_view - timedelta(days=40)).replace(hour=0, minute=0, second=0, microsecond=0)
-    end_limit = end_view + timedelta(days=90)
-    while d < end_limit:
-        if d.weekday() >= 5:  # Sat/Sun
-            # Full day grey (true half-width requires custom axis mapping)
-            shapes.append(dict(
-                type="rect",
-                xref="x", yref="paper",
-                x0=d, x1=d + timedelta(days=1),
-                y0=0, y1=1,
-                fillcolor="rgba(190,190,190,0.5)",
-                line_width=0,
-                layer="below"
-            ))
+def render_discrete_calendar(projects, view_start, num_days=14):
+    """Render a discrete calendar grid with half-width weekends."""
+    days = []
+    d = view_start
+    for _ in range(num_days):
+        days.append(d)
         d += timedelta(days=1)
 
-    fig.update_layout(
-        height=780,
-        xaxis_title="Date",
-        showlegend=True,
-        dragmode="pan",
-        shapes=shapes,
-        xaxis=dict(
-            range=[start_view, end_view + timedelta(days=1)],
-            tickformat="%a<br>%d<br>%b",
-            dtick=86400000,
-            rangeslider_visible=False
-        )
-    )
-    st.plotly_chart(
-        fig,
-        use_container_width=True,
-        config={"scrollZoom": True, "displayModeBar": True}
-    )
+    # CSS
+    css = """
+    <style>
+    .cal-wrapper { overflow-x: auto; font-family: Arial, sans-serif; }
+    .cal-header, .cal-row { display: flex; }
+    .day-cell { text-align: center; border-right: 1px solid #ddd; box-sizing: border-box; padding: 4px 2px; font-size: 11px; }
+    .day-cell.weekday { width: 70px; min-width: 70px; }
+    .day-cell.weekend { width: 35px; min-width: 35px; background: #e0e0e0; color: #666; }
+    .month-label { font-weight: bold; font-size: 12px; }
+    .phase-bar { height: 28px; margin: 2px 0; border-radius: 3px; font-size: 10px; color: #222; overflow: hidden; white-space: nowrap; padding: 4px 4px; box-sizing: border-box; }
+    .cust-label { width: 120px; min-width: 120px; font-weight: bold; padding: 8px 6px; border-bottom: 1px solid #eee; display: flex; align-items: center; }
+    .timeline-row { display: flex; border-bottom: 1px solid #eee; min-height: 48px; }
+    </style>
+    """
+
+    html = css + '<div class="cal-wrapper">'
+
+    # Header row
+    html += '<div class="cal-header">'
+    html += '<div class="cust-label" style="background:#f0f0f0;">Customer</div>'
+    for day in days:
+        cls = "weekend" if day.weekday() >= 5 else "weekday"
+        html += f'<div class="day-cell {cls}"><div class="month-label">{day.strftime("%b")}</div>{day.strftime("%a")}<br>{day.day}</div>'
+    html += '</div>'
+
+    # Project rows
+    for proj in sorted(projects, key=lambda p: p["name"]):
+        html += '<div class="timeline-row">'
+        html += f'<div class="cust-label">{proj["name"]}</div>'
+        # Build day cells
+        for day in days:
+            cls = "weekend" if day.weekday() >= 5 else "weekday"
+            cell_content = ""
+            day_str = day.strftime("%Y-%m-%d")
+            # Find phases that cover this day (weekday only)
+            if day.weekday() < 5:
+                for ph in proj["phases"]:
+                    start = datetime.strptime(ph["start"], "%Y-%m-%d")
+                    end = datetime.strptime(ph["end"], "%Y-%m-%d")
+                    if start <= day < end:
+                        cell_content = f'<div class="phase-bar" style="background:{ph["color"]};" title="{ph["name"]}: {ph["start"]} → {ph["end"]}">{ph["name"]}</div>'
+                        break
+            html += f'<div class="day-cell {cls}">{cell_content}</div>'
+        html += '</div>'
+
+    html += '</div>'
+    return html
+
+if not df.empty:
+    today = datetime.today().replace(hour=0, minute=0, second=0, microsecond=0)
+    view_start = today - timedelta(days=today.weekday())  # Monday
+    num_days = st.slider("Days to show", 7, 42, 14)
+    html = render_discrete_calendar(st.session_state.projects, view_start, num_days)
+    st.components.v1.html(html, height=700, scrolling=True)
 else:
     st.info("No projects to display.")
 
