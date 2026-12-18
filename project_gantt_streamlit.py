@@ -439,10 +439,37 @@ def render_discrete_calendar(projects, view_start, num_days=14):
     return html
 
 if not df.empty:
-    today = datetime.today().replace(hour=0, minute=0, second=0, microsecond=0)
-    view_start = today - timedelta(days=today.weekday())  # Monday
-    num_days = st.slider("Days to show", 7, 42, 14)
-    html = render_discrete_calendar(st.session_state.projects, view_start, num_days)
+    if "view_start" not in st.session_state:
+        today = datetime.today().replace(hour=0, minute=0, second=0, microsecond=0)
+        st.session_state.view_start = today
+    if "months_to_show" not in st.session_state:
+        st.session_state.months_to_show = 1
+
+    # Month range buttons
+    cols = st.columns(6)
+    month_options = [1, 2, 3, 4, 5, 6]
+    for i, m in enumerate(month_options):
+        if cols[i].button(f"{m} Month{'s' if m > 1 else ''}", key=f"m{m}"):
+            st.session_state.months_to_show = m
+            st.rerun()
+
+    # Navigation
+    nav1, nav2, nav3 = st.columns([1, 2, 1])
+    with nav1:
+        if st.button("← Previous"):
+            days = st.session_state.months_to_show * 30
+            st.session_state.view_start -= timedelta(days=days)
+            st.rerun()
+    with nav3:
+        if st.button("Next →"):
+            days = st.session_state.months_to_show * 30
+            st.session_state.view_start += timedelta(days=days)
+            st.rerun()
+    with nav2:
+        st.write(f"**Showing {st.session_state.months_to_show} month(s) starting {st.session_state.view_start.strftime('%b %d, %Y')}**")
+
+    num_days = st.session_state.months_to_show * 30
+    html = render_discrete_calendar(st.session_state.projects, st.session_state.view_start, num_days)
     st.components.v1.html(html, height=700, scrolling=True)
 else:
     st.info("No projects to display.")
