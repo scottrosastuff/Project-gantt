@@ -307,8 +307,12 @@ if is_admin:
         col_h1, col_h2 = st.columns(2)
         with col_h1:
             hol_start = st.date_input("Start date", value=datetime.today(), key="hol_start")
+        # Keep end date in sync with start unless user has already changed it
+        if "hol_end" not in st.session_state or st.session_state.get("last_hol_start") != hol_start:
+            st.session_state.hol_end = hol_start
+            st.session_state.last_hol_start = hol_start
         with col_h2:
-            hol_end = st.date_input("End date", value=hol_start, key="hol_end")
+            hol_end = st.date_input("End date", key="hol_end")
         if st.button("Add Holiday"):
             d = hol_start
             added = 0
