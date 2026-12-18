@@ -257,14 +257,16 @@ if "logged_in" not in st.session_state:
 
 if not st.session_state.logged_in:
     st.title("Project Timelines Login")
-    pw = st.text_input("Password", type="password")
-    if st.button("Login"):
-        if pw in PASSWORDS.values():
-            st.session_state.logged_in = True
-            st.session_state.role = "admin" if pw == "admin" else "view"
-            st.rerun()
-        else:
-            st.error("Incorrect password")
+    with st.form("login_form"):
+        pw = st.text_input("Password", type="password")
+        submitted = st.form_submit_button("Login")
+        if submitted:
+            if pw in PASSWORDS.values():
+                st.session_state.logged_in = True
+                st.session_state.role = "admin" if pw == "admin" else "view"
+                st.rerun()
+            else:
+                st.error("Incorrect password")
     st.stop()
 
 # ---------- Main App ----------
