@@ -341,20 +341,45 @@ if not df.empty:
         color="Phase",
         color_discrete_map={row["Phase"]: row["Color"] for _, row in df.iterrows()},
         hover_data=["Phase", "Start", "End", "Est Days", "Sub", "Emp"],
-        title="Project Timelines (working days only)"
+        text="Phase",
+        title="Project Timelines — Calendar View"
     )
+    fig.update_traces(textposition="inside", textfont_size=9, insidetextanchor="middle")
     fig.update_yaxes(autorange="reversed")
-    # Default view ~1 week around today
-    today = datetime.today()
-    fig.update_xaxes(
-        range=[today - timedelta(days=3), today + timedelta(days=4)],
-        rangeslider_visible=False
-    )
+
+    # Default view focused on current week
+    today = datetime.today().replace(hour=0, minute=0, second=0, microsecond=0)
+    start_view = today - timedelta(days=today.weekday())  # Monday of current week
+    end_view = start_view + timedelta(days=6)
+
+    # Grey out weekends with shapes
+    shapes = []
+    d = start_view - timedelta(days=30)  # a bit of buffer
+    while d < end_view + timedelta(days=60):
+        if d.weekday() >= 5:  # Saturday=5, Sunday=6
+            shapes.append(dict(
+                type="rect",
+                xref="x", yref="paper",
+                x0=d, x1=d + timedelta(days=1),
+                y0=0, y1=1,
+                fillcolor="rgba(180,180,180,0.35)",
+                line_width=0,
+                layer="below"
+            ))
+        d += timedelta(days=1)
+
     fig.update_layout(
-        height=700,
+        height=750,
         xaxis_title="Date",
         showlegend=True,
-        dragmode="pan"
+        dragmode="pan",
+        shapes=shapes,
+        xaxis=dict(
+            range=[start_view, end_view + timedelta(days=1)],
+            tickformat="%a<br>%d",
+            dtick=86400000,  # one day in ms
+            rangeslider_visible=False
+        )
     )
     st.plotly_chart(
         fig,
