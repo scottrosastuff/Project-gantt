@@ -364,8 +364,22 @@ if is_admin:
                     m = re.search(r"(Allhoff|Chuchian|Kane|Lum|Moody|Steele|Vardeman)", fname, re.I)
                     if m:
                         cust = m.group(1).title()
-                    if "lum" in fname.lower() and str(cust).startswith("Uploaded"):
+                    # Aggressive fallbacks
+                    fname_l = fname.lower()
+                    if "allhoff" in fname_l:
+                        cust = "Allhoff"
+                    elif "chuchian" in fname_l:
+                        cust = "Chuchian"
+                    elif "kane" in fname_l:
+                        cust = "Kane"
+                    elif "lum" in fname_l:
                         cust = "Lum"
+                    elif "moody" in fname_l:
+                        cust = "Moody"
+                    elif "steele" in fname_l:
+                        cust = "Steele"
+                    elif "vardeman" in fname_l:
+                        cust = "Vardeman"
                 # Known correct start dates
                 known_starts = {
                     "Allhoff": "2027-01-13",
