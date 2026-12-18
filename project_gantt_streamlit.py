@@ -196,26 +196,30 @@ def extract_from_pdf(file_bytes):
     with pdfplumber.open(io.BytesIO(file_bytes)) as pdf:
         for page in pdf.pages[:3]:
             text += (page.extract_text() or "") + "\n"
-    # Customer last name - more robust extraction
-    cust = "Uploaded"
     import re
-    # Look for known last names or patterns near the top
+    # Customer last name
+    cust = "Uploaded"
     known = ["Allhoff", "Chuchian", "Kane", "Lum", "Moody", "Steele", "Vardeman"]
+    text_lower = text.lower()
     for k in known:
-        if k.lower() in text.lower():
+        if k.lower() in text_lower:
             cust = k
             break
     if cust == "Uploaded":
-        name_match = re.search(r"Customer Name\(s\):\s*([A-Za-z]+(?:\s+[A-Za-z]+){0,3})", text, re.I)
-        if name_match:
-            parts = [w for w in name_match.group(1).strip().split() if len(w) > 2 and w.lower() not in ("name", "job", "kitchen", "bathroom")]
-            if parts:
-                cust = parts[-1]
-        # Fallback: first capitalized word pair
-        if cust == "Uploaded":
-            alt = re.search(r"([A-Z][a-z]+)\s+([A-Z][a-z]+)", text)
-            if alt:
-                cust = alt.group(2)
+        # Try several patterns
+        patterns = [
+            r"Customer Name\(s\):\s*([A-Za-z]+(?:\s+[A-Za-z]+){0,4})",
+            r"([A-Z][a-z]+)\s+([A-Z][a-z]+)\s+(?:Kitchen|Bathroom|Primary)",
+            r"([A-Z][a-z]+)\s+([A-Z][a-z]+)"
+        ]
+        for pat in patterns:
+            m = re.search(pat, text, re.I)
+            if m:
+                parts = m.group(0).split()
+                cand = parts[-1] if len(parts) > 1 else parts[0]
+                if cand.lower() not in ("name", "job", "kitchen", "bathroom", "primary", "estimated"):
+                    cust = cand
+                    break
     # Start date
     start = "2027-01-04"
     date_match = re.search(r"Estimated Start Date\s*([0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4})", text, re.I)
@@ -388,17 +392,19 @@ if not df.empty:
     start_view = today - timedelta(days=today.weekday())
     end_view = start_view + timedelta(days=6)
 
-    # Grey out weekends (narrower visual via lighter fill)
+    # Grey out weekends aligned to midnight
     shapes = []
-    d = start_view - timedelta(days=40)
-    while d < end_view + timedelta(days=80):
-        if d.weekday() >= 5:
+    d = (start_view - timedelta(days=40)).replace(hour=0, minute=0, second=0, microsecond=0)
+    end_limit = end_view + timedelta(days=90)
+    while d < end_limit:
+        if d.weekday() >= 5:  # Sat/Sun
+            # Full day grey (true half-width requires custom axis mapping)
             shapes.append(dict(
                 type="rect",
                 xref="x", yref="paper",
                 x0=d, x1=d + timedelta(days=1),
                 y0=0, y1=1,
-                fillcolor="rgba(200,200,200,0.45)",
+                fillcolor="rgba(190,190,190,0.5)",
                 line_width=0,
                 layer="below"
             ))
