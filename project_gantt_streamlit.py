@@ -302,15 +302,27 @@ with col2:
 # Admin controls
 if is_admin:
     with st.expander("Admin Controls", expanded=False):
-        st.subheader("Add Holiday / Closed Day")
-        hol_date = st.date_input("Holiday date", value=datetime.today())
+        st.subheader("Add Holiday / Closed Day(s)")
+        hol_name = st.text_input("Holiday name", "Holiday")
+        col_h1, col_h2 = st.columns(2)
+        with col_h1:
+            hol_start = st.date_input("Start date", value=datetime.today())
+        with col_h2:
+            hol_end = st.date_input("End date (same as start for single day)", value=datetime.today())
         if st.button("Add Holiday"):
-            ds = hol_date.strftime("%Y-%m-%d")
-            if ds not in st.session_state.holidays:
-                st.session_state.holidays.append(ds)
-                st.success(f"Added {ds}")
+            d = hol_start
+            added = 0
+            while d <= hol_end:
+                ds = d.strftime("%Y-%m-%d")
+                if ds not in [h["date"] for h in st.session_state.holidays]:
+                    st.session_state.holidays.append({"date": ds, "name": hol_name})
+                    added += 1
+                d += timedelta(days=1)
+            if added:
+                st.success(f"Added {added} day(s) for {hol_name}")
             else:
-                st.warning("Already added")
+                st.warning("Those dates were already holidays")
+            st.rerun()
 
         st.subheader("Add Phase")
         cust_names = [p["name"] for p in st.session_state.projects]
@@ -469,7 +481,7 @@ def render_discrete_calendar(projects, view_start, num_days=14):
     .cal-header, .cal-row { display: flex; }
     .day-cell { text-align: center; border-right: 1px solid #ddd; box-sizing: border-box; padding: 4px 2px; font-size: 11px; }
     .day-cell.weekday { width: 70px; min-width: 70px; }
-    .day-cell.weekend { width: 35px; min-width: 35px; background: #e0e0e0; color: #666; }
+    .day-cell.weekend { width: 35px; min-width: 35px; background: #e0e0e0; color: #666; }\n    .day-cell.holiday { width: 70px; min-width: 70px; background: #e74c3c; color: white; }
     .month-label { font-weight: bold; font-size: 12px; }
     .phase-bar { height: 28px; margin: 2px 0; border-radius: 3px; font-size: 10px; color: #222; overflow: hidden; white-space: nowrap; padding: 4px 4px; box-sizing: border-box; }
     .cust-label { width: 140px; min-width: 140px; font-weight: bold; padding: 8px 6px; border-bottom: 1px solid #eee; display: flex; align-items: center; position: sticky; left: 0; background: #f8f8f8; z-index: 2; border-right: 1px solid #ddd; cursor: pointer; }
@@ -495,11 +507,12 @@ def render_discrete_calendar(projects, view_start, num_days=14):
         html += f'<div class="cust-label">{proj["name"]}</div>'
         # Build day cells
         for day in days:
-            cls = "weekend" if day.weekday() >= 5 else "weekday"
-            cell_content = ""
             day_str = day.strftime("%Y-%m-%d")
-            # Find phases that cover this day (weekday only)
-            if day.weekday() < 5:
+            is_holiday = any(h["date"] == day_str for h in st.session_state.get("holidays", []))
+            cls = "holiday" if is_holiday else ("weekend" if day.weekday() >= 5 else "weekday")
+            cell_content = ""
+            # Find phases that cover this day (weekday only, skip if holiday)
+            if day.weekday() < 5 and not is_holiday:
                 for ph in proj["phases"]:
                     start = datetime.strptime(ph["start"], "%Y-%m-%d")
                     end = datetime.strptime(ph["end"], "%Y-%m-%d")
