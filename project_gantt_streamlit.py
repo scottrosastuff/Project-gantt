@@ -200,10 +200,9 @@ def extract_from_pdf(file_bytes):
     # Customer last name - prioritize exact known names and common PDF layouts
     cust = "Uploaded"
     known = ["Allhoff", "Chuchian", "Kane", "Lum", "Moody", "Steele", "Vardeman"]
-    text_lower = text.lower()
-    # Check known names first (most reliable)
+    # Whole-word match only so "Lum" does not match inside other words
     for k in known:
-        if k.lower() in text_lower:
+        if re.search(r"\b" + k + r"\b", text, re.I):
             cust = k
             break
     # Extra patterns common in these timeline PDFs
@@ -338,7 +337,7 @@ if is_admin:
             cust, start, phases, sample = extract_from_pdf(uploaded.getvalue())
             if phases:
                 # Force unique name if extraction failed
-                if cust in ("Uploaded", "", None) or cust.lower() == "uploaded":
+                if cust in ("Uploaded", "", None) or cust.lower() in ("uploaded", "lum"):
                     cust = f"Uploaded_{len(st.session_state.projects)+1}"
                 proj = next((p for p in st.session_state.projects if p["name"].lower() == cust.lower()), None)
                 if not proj:
