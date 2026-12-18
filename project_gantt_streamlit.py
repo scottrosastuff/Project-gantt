@@ -334,17 +334,25 @@ if is_admin:
         if uploaded and st.button("Process PDF"):
             cust, start, phases, sample = extract_from_pdf(uploaded.getvalue())
             if phases:
+                # Force unique name if extraction failed
+                if cust == "Uploaded" or not cust:
+                    cust = f"Uploaded_{len(st.session_state.projects)+1}"
                 proj = next((p for p in st.session_state.projects if p["name"].lower() == cust.lower()), None)
                 if not proj:
                     proj = {"name": cust, "phases": []}
                     st.session_state.projects.append(proj)
                     st.session_state.projects.sort(key=lambda x: x["name"])
-                # Append rather than overwrite if phases already exist
-                if proj["phases"]:
-                    proj["phases"].extend(phases)
-                else:
                     proj["phases"] = phases
-                st.success(f"Loaded {cust} starting {start} with {len(phases)} phases")
+                    st.success(f"Added new customer {cust} starting {start} with {len(phases)} phases")
+                else:
+                    # Append new phases (avoid exact duplicates)
+                    existing = {(ph["name"], ph["start"]) for ph in proj["phases"]}
+                    added = 0
+                    for ph in phases:
+                        if (ph["name"], ph["start"]) not in existing:
+                            proj["phases"].append(ph)
+                            added += 1
+                    st.success(f"Added {added} phases to existing customer {cust}")
                 st.rerun()
             else:
                 st.error("No phases found. Sample text:")
