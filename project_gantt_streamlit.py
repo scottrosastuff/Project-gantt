@@ -156,13 +156,15 @@ DEFAULT_PROJECTS = [
 
 # ---------- Helpers ----------
 def add_working_days(start_str, days):
+    """Return the date that is exactly `days` working days after start (inclusive of start)."""
     d = datetime.strptime(start_str, "%Y-%m-%d")
-    count = 0
-    target = max(1, round(days))
-    while count < target:
+    remaining = max(1, round(days)) - 1  # start day counts as day 1
+    while remaining > 0:
         d += timedelta(days=1)
         if d.weekday() < 5:
-            count += 1
+            remaining -= 1
+    # Move to the day after the last working day so the bar covers exactly N days
+    d += timedelta(days=1)
     return d.strftime("%Y-%m-%d")
 
 def working_days_between(start_str, end_str):
@@ -260,6 +262,7 @@ def extract_from_pdf(file_bytes):
             "name": name,
             "start": current,
             "end": end,
+            "est_days": days,
             "color": COLOR_MAP.get(name, "#CCCCCC"),
             "sub": "",
             "emp": ""
