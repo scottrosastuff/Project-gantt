@@ -439,37 +439,26 @@ def render_discrete_calendar(projects, view_start, num_days=14):
     return html
 
 if not df.empty:
-    if "view_start" not in st.session_state:
-        today = datetime.today().replace(hour=0, minute=0, second=0, microsecond=0)
-        st.session_state.view_start = today
-    if "months_to_show" not in st.session_state:
-        st.session_state.months_to_show = 1
+    today = datetime.today().replace(hour=0, minute=0, second=0, microsecond=0)
+    if "offset_months" not in st.session_state:
+        st.session_state.offset_months = 0
 
-    # Month range buttons
-    cols = st.columns(6)
-    month_options = [1, 2, 3, 4, 5, 6]
-    for i, m in enumerate(month_options):
-        if cols[i].button(f"{m} Month{'s' if m > 1 else ''}", key=f"m{m}"):
-            st.session_state.months_to_show = m
-            st.rerun()
+    # Slider: -12 to +12 months from today
+    offset = st.slider(
+        "Scroll timeline (months from today)",
+        min_value=-12,
+        max_value=12,
+        value=st.session_state.offset_months,
+        key="offset_slider"
+    )
+    st.session_state.offset_months = offset
 
-    # Navigation
-    nav1, nav2, nav3 = st.columns([1, 2, 1])
-    with nav1:
-        if st.button("← Previous"):
-            days = st.session_state.months_to_show * 30
-            st.session_state.view_start -= timedelta(days=days)
-            st.rerun()
-    with nav3:
-        if st.button("Next →"):
-            days = st.session_state.months_to_show * 30
-            st.session_state.view_start += timedelta(days=days)
-            st.rerun()
-    with nav2:
-        st.write(f"**Showing {st.session_state.months_to_show} month(s) starting {st.session_state.view_start.strftime('%b %d, %Y')}**")
+    view_start = today + timedelta(days=offset * 30)
+    num_days = 45  # show about 1.5 months at a time
 
-    num_days = st.session_state.months_to_show * 30
-    html = render_discrete_calendar(st.session_state.projects, st.session_state.view_start, num_days)
+    st.caption(f"View starting {view_start.strftime('%b %d, %Y')}  |  Use slider or arrow keys on the slider")
+
+    html = render_discrete_calendar(st.session_state.projects, view_start, num_days)
     st.components.v1.html(html, height=700, scrolling=True)
 else:
     st.info("No projects to display.")
