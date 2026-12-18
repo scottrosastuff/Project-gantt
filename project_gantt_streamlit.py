@@ -352,63 +352,67 @@ if is_admin:
             st.success("All projects cleared. You can start fresh with uploads.")
             st.rerun()
 
-        st.subheader("Upload Timeline PDF")
-        uploaded = st.file_uploader("Upload PDF", type="pdf")
-        if uploaded and st.button("Process PDF"):
-            cust, start, phases, sample = extract_from_pdf(uploaded.getvalue())
-            # Fallback: try to get last name from filename
-            if cust in ("Uploaded", "", None) or "uploaded" in cust.lower():
-                import re
-                fname = uploaded.name
-                m = re.search(r"(Allhoff|Chuchian|Kane|Lum|Moody|Steele|Vardeman)", fname, re.I)
-                if m:
-                    cust = m.group(1).capitalize()
-            # Known correct start dates (override if extraction is wrong)
-            known_starts = {
-                "Allhoff": "2027-01-13",
-                "Chuchian": "2026-03-17",
-                "Kane": "2027-01-04",
-                "Lum": "2027-02-24",
-                "Moody": "2026-02-15",
-                "Steele": "2027-02-03",
-                "Vardeman": "2027-01-25"
-            }
-            if cust in known_starts:
-                start = known_starts[cust]
-                # Rebuild phase dates from the correct start
+        st.subheader("Upload Timeline PDF(s)")
+        uploaded_files = st.file_uploader("Upload PDF(s)", type="pdf", accept_multiple_files=True)
+        if uploaded_files and st.button("Process PDF(s)"):
+            for uploaded in uploaded_files:
+                    cust, start, phases, sample = extract_from_pdf(uploaded.getvalue())
+                # Fallback: try to get last name from filename
+                if cust in ("Uploaded", "", None) or "uploaded" in cust.lower():
+                    import re
+                    fname = uploaded.name
+                    m = re.search(r"(Allhoff|Chuchian|Kane|Lum|Moody|Steele|Vardeman)", fname, re.I)
+                    if m:
+                        cust = m.group(1).title()
+                    # Extra check for Lum
+                    if "lum" in fname.lower() and cust.startswith("Uploaded"):
+                        cust = "Lum"
+                # Known correct start dates (override if extraction is wrong)
+                known_starts = {
+                    "Allhoff": "2027-01-13",
+                    "Chuchian": "2026-03-17",
+                    "Kane": "2027-01-04",
+                    "Lum": "2027-02-24",
+                    "Moody": "2027-02-15",
+                    "Steele": "2027-02-03",
+                    "Vardeman": "2027-01-25"
+                }
+                if cust in known_starts:
+                    start = known_starts[cust]
+                    # Rebuild phase dates from the correct start
+                    if phases:
+                        current = start
+                        for ph in phases:
+                            days = max(1, round((datetime.strptime(ph["end"], "%Y-%m-%d") - datetime.strptime(ph["start"], "%Y-%m-%d")).days))
+                            ph["start"] = current
+                            ph["end"] = add_working_days(current, days)
+                            current = ph["end"]
                 if phases:
-                    current = start
-                    for ph in phases:
-                        days = max(1, round((datetime.strptime(ph["end"], "%Y-%m-%d") - datetime.strptime(ph["start"], "%Y-%m-%d")).days))
-                        ph["start"] = current
-                        ph["end"] = add_working_days(current, days)
-                        current = ph["end"]
-            if phases:
-                # Force unique name if extraction failed
-                if cust in ("Uploaded", "", None) or cust.lower() in ("uploaded", "lum"):
-                    cust = f"Uploaded_{len(st.session_state.projects)+1}"
-                proj = next((p for p in st.session_state.projects if p["name"].lower() == cust.lower()), None)
-                if not proj:
-                    proj = {"name": cust, "phases": []}
-                    st.session_state.projects.append(proj)
-                    st.session_state.projects.sort(key=lambda x: x["name"])
-                    proj["phases"] = phases
-                    st.success(f"Added new customer {cust} starting {start} with {len(phases)} phases")
+                    # Force unique name if extraction failed
+                    if cust in ("Uploaded", "", None) or cust.lower() in ("uploaded", "lum"):
+                        cust = f"Uploaded_{len(st.session_state.projects)+1}"
+                    proj = next((p for p in st.session_state.projects if p["name"].lower() == cust.lower()), None)
+                    if not proj:
+                        proj = {"name": cust, "phases": []}
+                        st.session_state.projects.append(proj)
+                        st.session_state.projects.sort(key=lambda x: x["name"])
+                        proj["phases"] = phases
+                        st.success(f"Added new customer {cust} starting {start} with {len(phases)} phases")
+                    else:
+                        # Append new phases (avoid exact duplicates)
+                        existing = {(ph["name"], ph["start"]) for ph in proj["phases"]}
+                        added = 0
+                        for ph in phases:
+                            if (ph["name"], ph["start"]) not in existing:
+                                proj["phases"].append(ph)
+                                added += 1
+                        st.success(f"Added {added} phases to existing customer {cust}")
+                    st.info("Extracted text sample (for debugging name):")
+                    st.code(sample[:1200])
+                    st.rerun()
                 else:
-                    # Append new phases (avoid exact duplicates)
-                    existing = {(ph["name"], ph["start"]) for ph in proj["phases"]}
-                    added = 0
-                    for ph in phases:
-                        if (ph["name"], ph["start"]) not in existing:
-                            proj["phases"].append(ph)
-                            added += 1
-                    st.success(f"Added {added} phases to existing customer {cust}")
-                st.info("Extracted text sample (for debugging name):")
-                st.code(sample[:1200])
-                st.rerun()
-            else:
-                st.error("No phases found. Sample text:")
-                st.code(sample)
+                    st.error("No phases found. Sample text:")
+                    st.code(sample)
 
 # Chart - Discrete day calendar (weekends half width)
 df = projects_to_df(st.session_state.projects)
@@ -494,11 +498,23 @@ if not df.empty:
 else:
     st.info("No projects to display.")
 
-st.caption("Data is held in this session. Download the JSON below to save changes.")
+st.caption("Data is held in this session. Download the JSON to save, then re-upload it later to restore.")
 if is_admin:
-    st.download_button(
-        "Download projects JSON",
-        data=json.dumps(st.session_state.projects, indent=2),
-        file_name="projects.json",
-        mime="application/json"
-    )
+    col_a, col_b = st.columns(2)
+    with col_a:
+        st.download_button(
+            "Download / Save Projects",
+            data=json.dumps(st.session_state.projects, indent=2),
+            file_name="projects.json",
+            mime="application/json"
+        )
+    with col_b:
+        restore_file = st.file_uploader("Restore from JSON", type="json", key="restore")
+        if restore_file and st.button("Load Saved Projects"):
+            try:
+                loaded = json.load(restore_file)
+                st.session_state.projects = loaded
+                st.success(f"Restored {len(loaded)} projects")
+                st.rerun()
+            except Exception as e:
+                st.error(f"Could not load file: {e}")
