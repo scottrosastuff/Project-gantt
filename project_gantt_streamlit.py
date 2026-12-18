@@ -406,6 +406,30 @@ if is_admin:
                         st.success(f"Shifted {sel} start to {new_start}")
                         st.rerun()
                         break
+            st.write("---")
+            st.write(f"**Edit phase lengths for {sel}**")
+            if sel:
+                proj = next((p for p in st.session_state.projects if p["name"] == sel), None)
+                if proj and proj["phases"]:
+                    phase_names = [ph["name"] for ph in proj["phases"]]
+                    ph_sel = st.selectbox("Select phase", phase_names, key="ph_sel")
+                    new_days = st.number_input("New Est Days (working)", min_value=1, value=5, key="new_days")
+                    if st.button("Update Phase Length"):
+                        for ph in proj["phases"]:
+                            if ph["name"] == ph_sel:
+                                ph["end"] = add_working_days(ph["start"], new_days)
+                                ph["est_days"] = new_days
+                                break
+                        # Cascade subsequent phases
+                        current = None
+                        for ph in proj["phases"]:
+                            if current:
+                                days = ph.get("est_days", 1)
+                                ph["start"] = current
+                                ph["end"] = add_working_days(current, days)
+                            current = ph["end"]
+                        st.success(f"Updated {ph_sel} to {new_days} days")
+                        st.rerun()
 
         st.subheader("Upload Timeline PDF(s)")
         uploaded_files = st.file_uploader("Upload PDF(s)", type="pdf", accept_multiple_files=True)
