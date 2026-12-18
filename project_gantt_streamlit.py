@@ -451,9 +451,9 @@ if is_admin:
                         current = start
                         for ph in phases:
                             # Use the original Est Days if available, otherwise fall back
-                        days = ph.get("est_days", max(1, round((datetime.strptime(ph["end"], "%Y-%m-%d") - datetime.strptime(ph["start"], "%Y-%m-%d")).days)))
-                        ph["start"] = current
-                        ph["end"] = add_working_days(current, days)
+                            days = ph.get("est_days", max(1, round((datetime.strptime(ph["end"], "%Y-%m-%d") - datetime.strptime(ph["start"], "%Y-%m-%d")).days)))
+                            ph["start"] = current
+                            ph["end"] = add_working_days(current, days)
                             current = ph["end"]
                 if phases:
                     if cust in ("Uploaded", "", None) or str(cust).lower() in ("uploaded", "lum"):
