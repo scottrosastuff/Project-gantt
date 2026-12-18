@@ -352,12 +352,12 @@ if is_admin:
             st.success("All projects cleared. You can start fresh with uploads.")
             st.rerun()
 
-        st.subheader("Edit Customer")
+        st.subheader("Edit Customer Name or Start Date")
         if st.session_state.projects:
             edit_names = [p["name"] for p in st.session_state.projects]
-            sel = st.selectbox("Select customer to edit", edit_names, key="edit_sel")
-            new_name = st.text_input("New name", value=sel, key="new_name")
-            if st.button("Rename Customer"):
+            sel = st.selectbox("1. Select the customer you want to change", edit_names, key="edit_sel")
+            new_name = st.text_input("2. New customer name (leave as-is if only changing date)", value=sel, key="new_name")
+            if st.button("Rename Selected Customer"):
                 for p in st.session_state.projects:
                     if p["name"] == sel:
                         p["name"] = new_name
@@ -366,9 +366,9 @@ if is_admin:
                 st.success(f"Renamed to {new_name}")
                 st.rerun()
 
-            # Adjust start date (shifts all phases)
-            new_start = st.date_input("New start date for first phase", key="new_start")
-            if st.button("Shift Start Date"):
+            st.write(f"**Shift start date for: {sel}**")
+            new_start = st.date_input("3. New start date (moves the entire timeline)", key="new_start")
+            if st.button(f"Shift Start Date for {sel}"):
                 for p in st.session_state.projects:
                     if p["name"] == sel and p["phases"]:
                         old_start = datetime.strptime(p["phases"][0]["start"], "%Y-%m-%d")
