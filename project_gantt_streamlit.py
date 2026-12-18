@@ -224,13 +224,24 @@ def extract_from_pdf(file_bytes):
         m = re.search(r"Customer Name.*?([A-Z][a-z]{3,})", text, re.I | re.DOTALL)
         if m and m.group(1).lower() not in ("name", "job", "kitchen", "estimated", "address"):
             cust = m.group(1)
-    # Start date
+    # Start date - more flexible patterns
     start = "2027-01-04"
-    date_match = re.search(r"Estimated Start Date\s*([0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4})", text, re.I) or re.search(r"Start Date\s*([0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4})", text, re.I)
-    if date_match:
-        p = date_match.group(1).split("/")
-        y = p[2] if len(p[2]) == 4 else "20" + p[2]
-        start = f"{y}-{p[0].zfill(2)}-{p[1].zfill(2)}"
+    date_patterns = [
+        r"Estimated Start Date\s*([0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4})",
+        r"Start Date\s*([0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4})",
+        r"([0-9]{1,2}/[0-9]{1,2}/[0-9]{4})\s*Estimated End",
+        r"1/[0-9]{1,2}/202[67]"
+    ]
+    for pat in date_patterns:
+        m = re.search(pat, text, re.I)
+        if m:
+            raw = m.group(1) if m.lastindex else m.group(0)
+            if "/" in raw:
+                p = raw.split("/")
+                if len(p) == 3:
+                    y = p[2] if len(p[2]) == 4 else "20" + p[2]
+                    start = f"{y}-{p[0].zfill(2)}-{p[1].zfill(2)}"
+                    break
     # Phases
     phase_re = re.compile(r"(DEMO|FRAMING|ROUGH\s+PLUMBING|ROUGH\s+ELECTRICAL|HVAC|DRYWALL|WATERPROOFING|PAINTING|FLOORING|TILE|CABINETRY|COUNTERTOPS|FINISH\s+CARPENTRY|BACKSPLASH|GLASS)\s+([0-9]+\.?[0-9]*)", re.I)
     phases = []
