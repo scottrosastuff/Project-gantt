@@ -306,9 +306,9 @@ if is_admin:
         hol_name = st.text_input("Holiday name", "Holiday")
         col_h1, col_h2 = st.columns(2)
         with col_h1:
-            hol_start = st.date_input("Start date", value=datetime.today())
+            hol_start = st.date_input("Start date", value=datetime.today(), key="hol_start")
         with col_h2:
-            hol_end = st.date_input("End date (same as start for single day)", value=datetime.today())
+            hol_end = st.date_input("End date", value=hol_start, key="hol_end")
         if st.button("Add Holiday"):
             d = hol_start
             added = 0
@@ -511,8 +511,11 @@ def render_discrete_calendar(projects, view_start, num_days=14):
             is_holiday = any(h["date"] == day_str for h in st.session_state.get("holidays", []))
             cls = "holiday" if is_holiday else ("weekend" if day.weekday() >= 5 else "weekday")
             cell_content = ""
+            if is_holiday:
+                hol_name = next((h["name"] for h in st.session_state.get("holidays", []) if h.get("date") == day_str), "Holiday")
+                cell_content = f'<div style="font-size:9px; font-weight:bold;">{hol_name}</div>'
             # Find phases that cover this day (weekday only, skip if holiday)
-            if day.weekday() < 5 and not is_holiday:
+            elif day.weekday() < 5:
                 for ph in proj["phases"]:
                     start = datetime.strptime(ph["start"], "%Y-%m-%d")
                     end = datetime.strptime(ph["end"], "%Y-%m-%d")
