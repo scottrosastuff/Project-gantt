@@ -343,6 +343,13 @@ if is_admin:
         uploaded = st.file_uploader("Upload PDF", type="pdf")
         if uploaded and st.button("Process PDF"):
             cust, start, phases, sample = extract_from_pdf(uploaded.getvalue())
+            # Fallback: try to get last name from filename
+            if cust in ("Uploaded", "", None) or "uploaded" in cust.lower():
+                import re
+                fname = uploaded.name
+                m = re.search(r"(Allhoff|Chuchian|Kane|Lum|Moody|Steele|Vardeman)", fname, re.I)
+                if m:
+                    cust = m.group(1).capitalize()
             if phases:
                 # Force unique name if extraction failed
                 if cust in ("Uploaded", "", None) or cust.lower() in ("uploaded", "lum"):
@@ -363,8 +370,8 @@ if is_admin:
                             proj["phases"].append(ph)
                             added += 1
                     st.success(f"Added {added} phases to existing customer {cust}")
-                with st.expander("Debug: extracted text (first 1000 chars)"):
-                    st.code(sample)
+                st.info("Extracted text sample (for debugging name):")
+                st.code(sample[:1200])
                 st.rerun()
             else:
                 st.error("No phases found. Sample text:")
