@@ -242,13 +242,19 @@ def extract_from_pdf(file_bytes):
                     y = p[2] if len(p[2]) == 4 else "20" + p[2]
                     start = f"{y}-{p[0].zfill(2)}-{p[1].zfill(2)}"
                     break
-    # Phases
-    phase_re = re.compile(r"(DEMO|FRAMING|ROUGH\s+PLUMBING|ROUGH\s+ELECTRICAL|HVAC|DRYWALL|WATERPROOFING|PAINTING|FLOORING|TILE|CABINETRY|COUNTERTOPS|FINISH\s+CARPENTRY|BACKSPLASH|GLASS)\s+([0-9]+\.?[0-9]*)", re.I)
+    # Phases - more flexible Est Day capture
+    phase_re = re.compile(
+        r"(DEMO|FRAMING|ROUGH\s+PLUMBING|ROUGH\s+ELECTRICAL|HVAC|DRYWALL|WATERPROOFING|PAINTING|FLOORING|TILE|CABINETRY|COUNTERTOPS|FINISH\s+CARPENTRY|BACKSPLASH|GLASS|ACCESSORIES)\s+([0-9]+(?:\.[0-9]+)?)",
+        re.I
+    )
     phases = []
     current = start
     for m in phase_re.finditer(text):
-        name = m.group(1).upper().replace("  ", " ")
-        days = max(1, round(float(m.group(2) or 1)))
+        name = m.group(1).upper().replace("  ", " ").strip()
+        try:
+            days = max(1, round(float(m.group(2))))
+        except:
+            days = 1
         end = add_working_days(current, days)
         phases.append({
             "name": name,
