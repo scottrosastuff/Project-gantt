@@ -196,14 +196,26 @@ def extract_from_pdf(file_bytes):
     with pdfplumber.open(io.BytesIO(file_bytes)) as pdf:
         for page in pdf.pages[:3]:
             text += (page.extract_text() or "") + "\n"
-    # Customer last name
+    # Customer last name - more robust extraction
     cust = "Uploaded"
     import re
-    name_match = re.search(r"Customer Name\(s\):\s*([A-Za-z ]+)", text, re.I)
-    if name_match:
-        parts = [w for w in name_match.group(1).strip().split() if len(w) > 2 and w.lower() not in ("name", "job")]
-        if parts:
-            cust = parts[-1]
+    # Look for known last names or patterns near the top
+    known = ["Allhoff", "Chuchian", "Kane", "Lum", "Moody", "Steele", "Vardeman"]
+    for k in known:
+        if k.lower() in text.lower():
+            cust = k
+            break
+    if cust == "Uploaded":
+        name_match = re.search(r"Customer Name\(s\):\s*([A-Za-z]+(?:\s+[A-Za-z]+){0,3})", text, re.I)
+        if name_match:
+            parts = [w for w in name_match.group(1).strip().split() if len(w) > 2 and w.lower() not in ("name", "job", "kitchen", "bathroom")]
+            if parts:
+                cust = parts[-1]
+        # Fallback: first capitalized word pair
+        if cust == "Uploaded":
+            alt = re.search(r"([A-Z][a-z]+)\s+([A-Z][a-z]+)", text)
+            if alt:
+                cust = alt.group(2)
     # Start date
     start = "2027-01-04"
     date_match = re.search(r"Estimated Start Date\s*([0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4})", text, re.I)
@@ -323,7 +335,11 @@ if is_admin:
                     proj = {"name": cust, "phases": []}
                     st.session_state.projects.append(proj)
                     st.session_state.projects.sort(key=lambda x: x["name"])
-                proj["phases"] = phases
+                # Append rather than overwrite if phases already exist
+                if proj["phases"]:
+                    proj["phases"].extend(phases)
+                else:
+                    proj["phases"] = phases
                 st.success(f"Loaded {cust} starting {start} with {len(phases)} phases")
                 st.rerun()
             else:
@@ -333,51 +349,71 @@ if is_admin:
 # Chart
 df = projects_to_df(st.session_state.projects)
 if not df.empty:
+    # Split phases into weekday-only segments so bars don't cover weekends
+    split_rows = []
+    for _, row in df.iterrows():
+        start = datetime.strptime(row["Start"], "%Y-%m-%d")
+        end = datetime.strptime(row["End"], "%Y-%m-%d")
+        current = start
+        seg_start = None
+        while current < end:
+            if current.weekday() < 5:  # weekday
+                if seg_start is None:
+                    seg_start = current
+            else:
+                if seg_start is not None:
+                    split_rows.append({**row.to_dict(), "Start": seg_start.strftime("%Y-%m-%d"), "End": current.strftime("%Y-%m-%d")})
+                    seg_start = None
+            current += timedelta(days=1)
+        if seg_start is not None:
+            split_rows.append({**row.to_dict(), "Start": seg_start.strftime("%Y-%m-%d"), "End": end.strftime("%Y-%m-%d")})
+    df_split = pd.DataFrame(split_rows) if split_rows else df
+
     fig = px.timeline(
-        df,
+        df_split,
         x_start="Start",
         x_end="End",
         y="Customer",
         color="Phase",
-        color_discrete_map={row["Phase"]: row["Color"] for _, row in df.iterrows()},
+        color_discrete_map={r["Phase"]: r["Color"] for _, r in df_split.iterrows()},
         hover_data=["Phase", "Start", "End", "Est Days", "Sub", "Emp"],
         text="Phase",
-        title="Project Timelines — Calendar View"
+        title="Project Timelines — Calendar View (weekdays only)"
     )
     fig.update_traces(textposition="inside", textfont_size=9, insidetextanchor="middle")
     fig.update_yaxes(autorange="reversed")
 
     # Default view focused on current week
     today = datetime.today().replace(hour=0, minute=0, second=0, microsecond=0)
-    start_view = today - timedelta(days=today.weekday())  # Monday of current week
+    start_view = today - timedelta(days=today.weekday())
     end_view = start_view + timedelta(days=6)
 
-    # Grey out weekends with shapes
+    # Grey out weekends (narrower visual via lighter fill)
     shapes = []
-    d = start_view - timedelta(days=30)  # a bit of buffer
-    while d < end_view + timedelta(days=60):
-        if d.weekday() >= 5:  # Saturday=5, Sunday=6
+    d = start_view - timedelta(days=40)
+    while d < end_view + timedelta(days=80):
+        if d.weekday() >= 5:
             shapes.append(dict(
                 type="rect",
                 xref="x", yref="paper",
                 x0=d, x1=d + timedelta(days=1),
                 y0=0, y1=1,
-                fillcolor="rgba(180,180,180,0.35)",
+                fillcolor="rgba(200,200,200,0.45)",
                 line_width=0,
                 layer="below"
             ))
         d += timedelta(days=1)
 
     fig.update_layout(
-        height=750,
+        height=780,
         xaxis_title="Date",
         showlegend=True,
         dragmode="pan",
         shapes=shapes,
         xaxis=dict(
             range=[start_view, end_view + timedelta(days=1)],
-            tickformat="%a<br>%d",
-            dtick=86400000,  # one day in ms
+            tickformat="%a<br>%d<br>%b",
+            dtick=86400000,
             rangeslider_visible=False
         )
     )
