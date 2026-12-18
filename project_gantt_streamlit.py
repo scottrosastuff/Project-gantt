@@ -352,6 +352,36 @@ if is_admin:
             st.success("All projects cleared. You can start fresh with uploads.")
             st.rerun()
 
+        st.subheader("Edit Customer")
+        if st.session_state.projects:
+            edit_names = [p["name"] for p in st.session_state.projects]
+            sel = st.selectbox("Select customer to edit", edit_names, key="edit_sel")
+            new_name = st.text_input("New name", value=sel, key="new_name")
+            if st.button("Rename Customer"):
+                for p in st.session_state.projects:
+                    if p["name"] == sel:
+                        p["name"] = new_name
+                        break
+                st.session_state.projects.sort(key=lambda x: x["name"])
+                st.success(f"Renamed to {new_name}")
+                st.rerun()
+
+            # Adjust start date (shifts all phases)
+            new_start = st.date_input("New start date for first phase", key="new_start")
+            if st.button("Shift Start Date"):
+                for p in st.session_state.projects:
+                    if p["name"] == sel and p["phases"]:
+                        old_start = datetime.strptime(p["phases"][0]["start"], "%Y-%m-%d")
+                        delta = new_start - old_start.date()
+                        for ph in p["phases"]:
+                            s = datetime.strptime(ph["start"], "%Y-%m-%d") + timedelta(days=delta.days)
+                            e = datetime.strptime(ph["end"], "%Y-%m-%d") + timedelta(days=delta.days)
+                            ph["start"] = s.strftime("%Y-%m-%d")
+                            ph["end"] = e.strftime("%Y-%m-%d")
+                        st.success(f"Shifted {sel} start to {new_start}")
+                        st.rerun()
+                        break
+
         st.subheader("Upload Timeline PDF(s)")
         uploaded_files = st.file_uploader("Upload PDF(s)", type="pdf", accept_multiple_files=True)
         if uploaded_files and st.button("Process PDF(s)"):
