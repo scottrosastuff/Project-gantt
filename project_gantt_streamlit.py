@@ -571,18 +571,20 @@ if not df.empty:
     if "offset_months" not in st.session_state:
         st.session_state.offset_months = 0
 
-    # Slider: -12 to +12 months from today
+    # Slider: week by week from today
+    if "offset_weeks" not in st.session_state:
+        st.session_state.offset_weeks = 0
     offset = st.slider(
-        "Scroll timeline (months from today)",
-        min_value=-12,
-        max_value=12,
-        value=st.session_state.offset_months,
+        "Scroll timeline (weeks from today)",
+        min_value=-52,
+        max_value=52,
+        value=st.session_state.offset_weeks,
         key="offset_slider"
     )
-    st.session_state.offset_months = offset
+    st.session_state.offset_weeks = offset
 
-    view_start = today + timedelta(days=offset * 30)
-    num_days = 45  # show about 1.5 months at a time
+    view_start = today + timedelta(weeks=offset)
+    num_days = 21  # show about 3 weeks at a time
 
     st.caption(f"View starting {view_start.strftime('%b %d, %Y')}  |  Use slider or arrow keys on the slider")
 
