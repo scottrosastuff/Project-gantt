@@ -472,7 +472,9 @@ def render_discrete_calendar(projects, view_start, num_days=14):
     .day-cell.weekend { width: 35px; min-width: 35px; background: #e0e0e0; color: #666; }
     .month-label { font-weight: bold; font-size: 12px; }
     .phase-bar { height: 28px; margin: 2px 0; border-radius: 3px; font-size: 10px; color: #222; overflow: hidden; white-space: nowrap; padding: 4px 4px; box-sizing: border-box; }
-    .cust-label { width: 140px; min-width: 140px; font-weight: bold; padding: 8px 6px; border-bottom: 1px solid #eee; display: flex; align-items: center; position: sticky; left: 0; background: #f8f8f8; z-index: 2; border-right: 1px solid #ddd; }
+    .cust-label { width: 140px; min-width: 140px; font-weight: bold; padding: 8px 6px; border-bottom: 1px solid #eee; display: flex; align-items: center; position: sticky; left: 0; background: #f8f8f8; z-index: 2; border-right: 1px solid #ddd; cursor: pointer; }
+    .cust-label:hover { background: #e8e8e8; }
+    .cust-label input { width: 100%; font-weight: bold; border: 1px solid #007bff; padding: 2px; }
     .timeline-row { display: flex; border-bottom: 1px solid #eee; min-height: 48px; }
     </style>
     """
