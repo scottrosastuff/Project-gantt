@@ -597,9 +597,13 @@ st.caption("Data is held in this session. Download the JSON to save, then re-upl
 if is_admin:
     col_a, col_b = st.columns(2)
     with col_a:
+        save_data = {
+            "projects": st.session_state.projects,
+            "holidays": st.session_state.holidays
+        }
         st.download_button(
             "Download / Save Projects",
-            data=json.dumps(st.session_state.projects, indent=2),
+            data=json.dumps(save_data, indent=2),
             file_name="projects.json",
             mime="application/json"
         )
@@ -608,8 +612,14 @@ if is_admin:
         if restore_file and st.button("Load Saved Projects"):
             try:
                 loaded = json.load(restore_file)
-                st.session_state.projects = loaded
-                st.success(f"Restored {len(loaded)} projects")
+                if isinstance(loaded, dict) and "projects" in loaded:
+                    st.session_state.projects = loaded["projects"]
+                    st.session_state.holidays = loaded.get("holidays", [])
+                    st.success(f"Restored {len(st.session_state.projects)} projects and {len(st.session_state.holidays)} holidays")
+                else:
+                    # Old format (just the projects list)
+                    st.session_state.projects = loaded
+                    st.success(f"Restored {len(loaded)} projects")
                 st.rerun()
             except Exception as e:
                 st.error(f"Could not load file: {e}")
