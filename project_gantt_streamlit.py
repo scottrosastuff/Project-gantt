@@ -197,28 +197,36 @@ def extract_from_pdf(file_bytes):
         for page in pdf.pages[:3]:
             text += (page.extract_text() or "") + "\n"
     import re
-    # Customer last name - prioritize exact known names and common PDF layouts
+    # Customer last name - tuned for these Timeline PDFs
     cust = "Uploaded"
-    known = ["Allhoff", "Chuchian", "Kane", "Lum", "Moody", "Steele", "Vardeman"]
-    # Whole-word match only so "Lum" does not match inside other words
-    for k in known:
-        if re.search(r"\b" + k + r"\b", text, re.I):
-            cust = k
-            break
-    # Extra patterns common in these timeline PDFs
+    # Direct matches for the known customers
+    if re.search(r"\bAllhoff\b", text, re.I):
+        cust = "Allhoff"
+    elif re.search(r"\bChuchian\b", text, re.I):
+        cust = "Chuchian"
+    elif re.search(r"\bKane\b", text, re.I):
+        cust = "Kane"
+    elif re.search(r"\bLum\b", text, re.I):
+        cust = "Lum"
+    elif re.search(r"\bMoody\b", text, re.I):
+        cust = "Moody"
+    elif re.search(r"\bSteele\b", text, re.I):
+        cust = "Steele"
+    elif re.search(r"\bVardeman\b", text, re.I):
+        cust = "Vardeman"
+    # Pattern: First Last (e.g. Debbie Allhoff)
     if cust == "Uploaded":
-        # Look for "Debbie Allhoff" style or job-code nearby
         m = re.search(r"([A-Z][a-z]+)\s+(Allhoff|Chuchian|Kane|Lum|Moody|Steele|Vardeman)", text)
         if m:
             cust = m.group(2)
-        else:
-            # Fallback: last substantial capitalized word before "Kitchen" or address
-            m2 = re.search(r"([A-Z][a-z]{3,})\s+(?:Kitchen|Bathroom|Primary|Estimated|Address)", text)
-            if m2 and m2.group(1).lower() not in ("name", "job", "customer"):
-                cust = m2.group(1)
+    # Last resort: any capitalized last-name-like word near the top
+    if cust == "Uploaded":
+        m = re.search(r"Customer Name.*?([A-Z][a-z]{3,})", text, re.I | re.DOTALL)
+        if m and m.group(1).lower() not in ("name", "job", "kitchen", "estimated", "address"):
+            cust = m.group(1)
     # Start date
     start = "2027-01-04"
-    date_match = re.search(r"Estimated Start Date\s*([0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4})", text, re.I)
+    date_match = re.search(r"Estimated Start Date\s*([0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4})", text, re.I) or re.search(r"Start Date\s*([0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4})", text, re.I)
     if date_match:
         p = date_match.group(1).split("/")
         y = p[2] if len(p[2]) == 4 else "20" + p[2]
