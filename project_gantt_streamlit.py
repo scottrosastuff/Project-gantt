@@ -354,6 +354,8 @@ if is_admin:
                     st.session_state.projects.sort(key=lambda x: x["name"])
                     proj["phases"] = phases
                     st.success(f"Added new customer {cust} starting {start} with {len(phases)} phases")
+                with st.expander("Debug: extracted text (first 1000 chars)"):
+                    st.code(sample)
                 else:
                     # Append new phases (avoid exact duplicates)
                     existing = {(ph["name"], ph["start"]) for ph in proj["phases"]}
@@ -363,6 +365,8 @@ if is_admin:
                             proj["phases"].append(ph)
                             added += 1
                     st.success(f"Added {added} phases to existing customer {cust}")
+                with st.expander("Debug: extracted text (first 1000 chars)"):
+                    st.code(sample)
                 st.rerun()
             else:
                 st.error("No phases found. Sample text:")
