@@ -1,0 +1,866 @@
+[
+  {
+    "name": "Allhoff",
+    "phases": [
+      {
+        "name": "DEMO",
+        "start": "2027-01-13",
+        "end": "2027-01-25",
+        "color": "#FFCC80",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FRAMING",
+        "start": "2027-01-25",
+        "end": "2027-01-27",
+        "color": "#B0B0B0",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "ROUGH PLUMBING",
+        "start": "2027-01-27",
+        "end": "2027-01-28",
+        "color": "#ADD8E6",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "ROUGH ELECTRICAL",
+        "start": "2027-01-28",
+        "end": "2027-02-04",
+        "color": "#FF9999",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "HVAC",
+        "start": "2027-02-04",
+        "end": "2027-02-05",
+        "color": "#FFFF99",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "DRYWALL",
+        "start": "2027-02-05",
+        "end": "2027-02-15",
+        "color": "#90EE90",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "WATERPROOFING",
+        "start": "2027-02-15",
+        "end": "2027-02-17",
+        "color": "#D3D3D3",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "PAINTING",
+        "start": "2027-02-17",
+        "end": "2027-02-22",
+        "color": "#FFB6C1",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "TILE",
+        "start": "2027-02-22",
+        "end": "2027-03-23",
+        "color": "#FF69B4",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "CABINETRY",
+        "start": "2027-03-23",
+        "end": "2027-03-25",
+        "color": "#FF8C00",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "COUNTERTOPS",
+        "start": "2027-03-25",
+        "end": "2027-04-14",
+        "color": "#00FFFF",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FINISH CARPENTRY",
+        "start": "2027-04-14",
+        "end": "2027-04-16",
+        "color": "#D3D3D3",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "BACKSPLASH",
+        "start": "2027-04-16",
+        "end": "2027-04-26",
+        "color": "#FF69B4",
+        "sub": "",
+        "emp": ""
+      }
+    ]
+  },
+  {
+    "name": "Chuchian",
+    "phases": [
+      {
+        "name": "DEMO",
+        "start": "2027-03-17",
+        "end": "2027-03-18",
+        "color": "#FFCC80",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FRAMING",
+        "start": "2027-03-18",
+        "end": "2027-03-19",
+        "color": "#B0B0B0",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "ROUGH PLUMBING",
+        "start": "2027-03-19",
+        "end": "2027-03-20",
+        "color": "#ADD8E6",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "ROUGH ELECTRICAL",
+        "start": "2027-03-20",
+        "end": "2027-03-23",
+        "color": "#FF9999",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "HVAC",
+        "start": "2027-03-23",
+        "end": "2027-03-26",
+        "color": "#FFFF99",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "DRYWALL",
+        "start": "2027-03-26",
+        "end": "2027-04-06",
+        "color": "#90EE90",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "WATERPROOFING",
+        "start": "2027-04-06",
+        "end": "2027-04-07",
+        "color": "#D3D3D3",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "PAINTING",
+        "start": "2027-04-07",
+        "end": "2027-04-09",
+        "color": "#FFB6C1",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "TILE",
+        "start": "2027-04-09",
+        "end": "2027-04-24",
+        "color": "#FF69B4",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "CABINETRY",
+        "start": "2027-04-24",
+        "end": "2027-04-27",
+        "color": "#FF8C00",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "COUNTERTOPS",
+        "start": "2027-04-27",
+        "end": "2027-05-15",
+        "color": "#00FFFF",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FINISH CARPENTRY",
+        "start": "2027-05-15",
+        "end": "2027-05-18",
+        "color": "#D3D3D3",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "BACKSPLASH",
+        "start": "2027-05-18",
+        "end": "2027-05-25",
+        "color": "#FF69B4",
+        "sub": "",
+        "emp": ""
+      }
+    ]
+  },
+  {
+    "name": "Kane",
+    "phases": [
+      {
+        "name": "DEMO",
+        "start": "2027-01-04",
+        "end": "2027-01-13",
+        "color": "#FFCC80",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FRAMING",
+        "start": "2027-01-13",
+        "end": "2027-01-14",
+        "color": "#B0B0B0",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "ROUGH PLUMBING",
+        "start": "2027-01-14",
+        "end": "2027-01-18",
+        "color": "#ADD8E6",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "ROUGH ELECTRICAL",
+        "start": "2027-01-18",
+        "end": "2027-01-25",
+        "color": "#FF9999",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "HVAC",
+        "start": "2027-01-25",
+        "end": "2027-01-26",
+        "color": "#FFFF99",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "DRYWALL",
+        "start": "2027-01-26",
+        "end": "2027-02-03",
+        "color": "#90EE90",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "PAINTING",
+        "start": "2027-02-03",
+        "end": "2027-02-11",
+        "color": "#FFB6C1",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FLOORING",
+        "start": "2027-02-11",
+        "end": "2027-02-22",
+        "color": "#D2B48C",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "TILE",
+        "start": "2027-02-22",
+        "end": "2027-02-24",
+        "color": "#FF69B4",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "CABINETRY",
+        "start": "2027-02-24",
+        "end": "2027-02-26",
+        "color": "#FF8C00",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "COUNTERTOPS",
+        "start": "2027-02-26",
+        "end": "2027-03-29",
+        "color": "#00FFFF",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FINISH CARPENTRY",
+        "start": "2027-03-29",
+        "end": "2027-04-06",
+        "color": "#D3D3D3",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "BACKSPLASH",
+        "start": "2027-04-06",
+        "end": "2027-04-15",
+        "color": "#FF69B4",
+        "sub": "",
+        "emp": ""
+      }
+    ]
+  },
+  {
+    "name": "Lum",
+    "phases": [
+      {
+        "name": "DEMO",
+        "start": "2027-02-24",
+        "end": "2027-02-26",
+        "color": "#FFCC80",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FRAMING",
+        "start": "2027-02-26",
+        "end": "2027-03-01",
+        "color": "#B0B0B0",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "ROUGH PLUMBING",
+        "start": "2027-03-01",
+        "end": "2027-03-02",
+        "color": "#ADD8E6",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "ROUGH ELECTRICAL",
+        "start": "2027-03-02",
+        "end": "2027-03-05",
+        "color": "#FF9999",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "HVAC",
+        "start": "2027-03-05",
+        "end": "2027-03-08",
+        "color": "#FFFF99",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "DRYWALL",
+        "start": "2027-03-08",
+        "end": "2027-03-16",
+        "color": "#90EE90",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "PAINTING",
+        "start": "2027-03-16",
+        "end": "2027-03-22",
+        "color": "#FFB6C1",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FLOORING",
+        "start": "2027-03-22",
+        "end": "2027-03-25",
+        "color": "#D2B48C",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "CABINETRY",
+        "start": "2027-03-25",
+        "end": "2027-03-26",
+        "color": "#FF8C00",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "COUNTERTOPS",
+        "start": "2027-03-26",
+        "end": "2027-04-15",
+        "color": "#00FFFF",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FINISH CARPENTRY",
+        "start": "2027-04-15",
+        "end": "2027-04-16",
+        "color": "#D3D3D3",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "BACKSPLASH",
+        "start": "2027-04-16",
+        "end": "2027-04-26",
+        "color": "#FF69B4",
+        "sub": "",
+        "emp": ""
+      }
+    ]
+  },
+  {
+    "name": "Moody",
+    "phases": [
+      {
+        "name": "DEMO",
+        "start": "2027-02-15",
+        "end": "2027-02-24",
+        "color": "#FFCC80",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FRAMING",
+        "start": "2027-02-24",
+        "end": "2027-03-01",
+        "color": "#B0B0B0",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "ROUGH PLUMBING",
+        "start": "2027-03-01",
+        "end": "2027-03-02",
+        "color": "#ADD8E6",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "ROUGH ELECTRICAL",
+        "start": "2027-03-02",
+        "end": "2027-03-05",
+        "color": "#FF9999",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "HVAC",
+        "start": "2027-03-05",
+        "end": "2027-03-08",
+        "color": "#FFFF99",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "DRYWALL",
+        "start": "2027-03-08",
+        "end": "2027-03-26",
+        "color": "#90EE90",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "PAINTING",
+        "start": "2027-03-26",
+        "end": "2027-04-08",
+        "color": "#FFB6C1",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FLOORING",
+        "start": "2027-04-08",
+        "end": "2027-04-19",
+        "color": "#D2B48C",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "CABINETRY",
+        "start": "2027-04-19",
+        "end": "2027-04-20",
+        "color": "#FF8C00",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "COUNTERTOPS",
+        "start": "2027-04-20",
+        "end": "2027-05-19",
+        "color": "#00FFFF",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FINISH CARPENTRY",
+        "start": "2027-05-19",
+        "end": "2027-05-26",
+        "color": "#D3D3D3",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "BACKSPLASH",
+        "start": "2027-05-26",
+        "end": "2027-06-03",
+        "color": "#FF69B4",
+        "sub": "",
+        "emp": ""
+      }
+    ]
+  },
+  {
+    "name": "Roberts",
+    "phases": [
+      {
+        "name": "DEMO",
+        "start": "2027-04-07",
+        "end": "2027-04-10",
+        "color": "#FFCC80",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FRAMING",
+        "start": "2027-04-10",
+        "end": "2027-04-11",
+        "color": "#B0B0B0",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "ROUGH PLUMBING",
+        "start": "2027-04-11",
+        "end": "2027-04-14",
+        "color": "#ADD8E6",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "ROUGH ELECTRICAL",
+        "start": "2027-04-14",
+        "end": "2027-04-16",
+        "color": "#FF9999",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "HVAC",
+        "start": "2027-04-16",
+        "end": "2027-04-17",
+        "color": "#FFFF99",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "DRYWALL",
+        "start": "2027-04-17",
+        "end": "2027-04-24",
+        "color": "#90EE90",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "PAINTING",
+        "start": "2027-04-24",
+        "end": "2027-04-30",
+        "color": "#FFB6C1",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FLOORING",
+        "start": "2027-04-30",
+        "end": "2027-05-02",
+        "color": "#D2B48C",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "CABINETRY",
+        "start": "2027-05-02",
+        "end": "2027-05-05",
+        "color": "#FF8C00",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "COUNTERTOPS",
+        "start": "2027-05-05",
+        "end": "2027-05-19",
+        "color": "#00FFFF",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FINISH CARPENTRY",
+        "start": "2027-05-19",
+        "end": "2027-05-21",
+        "color": "#D3D3D3",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "BACKSPLASH",
+        "start": "2027-05-21",
+        "end": "2027-05-27",
+        "color": "#FF69B4",
+        "sub": "",
+        "emp": ""
+      }
+    ]
+  },
+  {
+    "name": "Steele",
+    "phases": [
+      {
+        "name": "DEMO",
+        "start": "2027-02-03",
+        "end": "2027-02-05",
+        "color": "#FFCC80",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FRAMING",
+        "start": "2027-02-05",
+        "end": "2027-02-08",
+        "color": "#B0B0B0",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "ROUGH PLUMBING",
+        "start": "2027-02-08",
+        "end": "2027-02-09",
+        "color": "#ADD8E6",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "ROUGH ELECTRICAL",
+        "start": "2027-02-09",
+        "end": "2027-02-12",
+        "color": "#FF9999",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "HVAC",
+        "start": "2027-02-12",
+        "end": "2027-02-15",
+        "color": "#FFFF99",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "DRYWALL",
+        "start": "2027-02-15",
+        "end": "2027-02-23",
+        "color": "#90EE90",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "WATERPROOFING",
+        "start": "2027-02-23",
+        "end": "2027-02-25",
+        "color": "#D3D3D3",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "PAINTING",
+        "start": "2027-02-25",
+        "end": "2027-03-05",
+        "color": "#FFB6C1",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FLOORING",
+        "start": "2027-03-05",
+        "end": "2027-03-08",
+        "color": "#D2B48C",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "TILE",
+        "start": "2027-03-08",
+        "end": "2027-03-26",
+        "color": "#FF69B4",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "CABINETRY",
+        "start": "2027-03-26",
+        "end": "2027-03-29",
+        "color": "#FF8C00",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "COUNTERTOPS",
+        "start": "2027-03-29",
+        "end": "2027-04-16",
+        "color": "#00FFFF",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FINISH CARPENTRY",
+        "start": "2027-04-16",
+        "end": "2027-04-19",
+        "color": "#D3D3D3",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "GLASS",
+        "start": "2027-04-19",
+        "end": "2027-05-07",
+        "color": "#E0E0E0",
+        "sub": "",
+        "emp": ""
+      }
+    ]
+  },
+  {
+    "name": "Vardeman",
+    "phases": [
+      {
+        "name": "DEMO",
+        "start": "2027-01-25",
+        "end": "2027-01-27",
+        "color": "#FFCC80",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FRAMING",
+        "start": "2027-01-27",
+        "end": "2027-02-03",
+        "color": "#B0B0B0",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "ROUGH PLUMBING",
+        "start": "2027-02-03",
+        "end": "2027-02-05",
+        "color": "#ADD8E6",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "ROUGH ELECTRICAL",
+        "start": "2027-02-05",
+        "end": "2027-02-08",
+        "color": "#FF9999",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "HVAC",
+        "start": "2027-02-08",
+        "end": "2027-02-09",
+        "color": "#FFFF99",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "DRYWALL",
+        "start": "2027-02-09",
+        "end": "2027-02-18",
+        "color": "#90EE90",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "WATERPROOFING",
+        "start": "2027-02-18",
+        "end": "2027-02-26",
+        "color": "#D3D3D3",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "PAINTING",
+        "start": "2027-02-26",
+        "end": "2027-03-09",
+        "color": "#FFB6C1",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FLOORING",
+        "start": "2027-03-09",
+        "end": "2027-03-10",
+        "color": "#D2B48C",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "TILE",
+        "start": "2027-03-10",
+        "end": "2027-04-07",
+        "color": "#FF69B4",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "CABINETRY",
+        "start": "2027-04-07",
+        "end": "2027-04-08",
+        "color": "#FF8C00",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "COUNTERTOPS",
+        "start": "2027-04-08",
+        "end": "2027-05-07",
+        "color": "#00FFFF",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "FINISH CARPENTRY",
+        "start": "2027-05-07",
+        "end": "2027-05-13",
+        "color": "#D3D3D3",
+        "sub": "",
+        "emp": ""
+      },
+      {
+        "name": "GLASS",
+        "start": "2027-05-13",
+        "end": "2027-06-02",
+        "color": "#E0E0E0",
+        "sub": "",
+        "emp": ""
+      }
+    ]
+  }
+]
