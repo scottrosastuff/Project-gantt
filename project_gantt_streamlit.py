@@ -254,7 +254,7 @@ def extract_from_pdf(file_bytes):
     for m in phase_re.finditer(text):
         name = m.group(1).upper().replace("  ", " ").strip()
         try:
-            days = max(1, round(float(m.group(2))))
+            days = max(1, int(round(float(m.group(2)))))
         except:
             days = 1
         end = add_working_days(current, days)
@@ -450,9 +450,10 @@ if is_admin:
                     if phases:
                         current = start
                         for ph in phases:
-                            days = max(1, round((datetime.strptime(ph["end"], "%Y-%m-%d") - datetime.strptime(ph["start"], "%Y-%m-%d")).days))
-                            ph["start"] = current
-                            ph["end"] = add_working_days(current, days)
+                            # Use the original Est Days if available, otherwise fall back
+                        days = ph.get("est_days", max(1, round((datetime.strptime(ph["end"], "%Y-%m-%d") - datetime.strptime(ph["start"], "%Y-%m-%d")).days)))
+                        ph["start"] = current
+                        ph["end"] = add_working_days(current, days)
                             current = ph["end"]
                 if phases:
                     if cust in ("Uploaded", "", None) or str(cust).lower() in ("uploaded", "lum"):
