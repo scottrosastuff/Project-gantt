@@ -267,7 +267,7 @@ st.title("Kitchen & Bath Project Timelines")
 st.caption("Alphabetical by customer. Phases use working days only. Hover bars for details.")
 
 if "projects" not in st.session_state:
-    st.session_state.projects = DEFAULT_PROJECTS.copy()
+    st.session_state.projects = []  # start empty for clean uploads
 if "holidays" not in st.session_state:
     st.session_state.holidays = []
 
@@ -324,6 +324,12 @@ if is_admin:
         del_cust = st.selectbox("Select customer to delete", [""] + cust_names)
         if st.button("Delete Customer") and del_cust:
             st.session_state.projects = [p for p in st.session_state.projects if p["name"] != del_cust]
+            st.rerun()
+
+        st.subheader("Clear Everything")
+        if st.button("Clear All Projects", type="primary"):
+            st.session_state.projects = []
+            st.success("All projects cleared. You can start fresh with uploads.")
             st.rerun()
 
         st.subheader("Upload Timeline PDF")
