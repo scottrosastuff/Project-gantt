@@ -197,29 +197,26 @@ def extract_from_pdf(file_bytes):
         for page in pdf.pages[:3]:
             text += (page.extract_text() or "") + "\n"
     import re
-    # Customer last name
+    # Customer last name - prioritize exact known names and common PDF layouts
     cust = "Uploaded"
     known = ["Allhoff", "Chuchian", "Kane", "Lum", "Moody", "Steele", "Vardeman"]
     text_lower = text.lower()
+    # Check known names first (most reliable)
     for k in known:
         if k.lower() in text_lower:
             cust = k
             break
+    # Extra patterns common in these timeline PDFs
     if cust == "Uploaded":
-        # Try several patterns
-        patterns = [
-            r"Customer Name\(s\):\s*([A-Za-z]+(?:\s+[A-Za-z]+){0,4})",
-            r"([A-Z][a-z]+)\s+([A-Z][a-z]+)\s+(?:Kitchen|Bathroom|Primary)",
-            r"([A-Z][a-z]+)\s+([A-Z][a-z]+)"
-        ]
-        for pat in patterns:
-            m = re.search(pat, text, re.I)
-            if m:
-                parts = m.group(0).split()
-                cand = parts[-1] if len(parts) > 1 else parts[0]
-                if cand.lower() not in ("name", "job", "kitchen", "bathroom", "primary", "estimated"):
-                    cust = cand
-                    break
+        # Look for "Debbie Allhoff" style or job-code nearby
+        m = re.search(r"([A-Z][a-z]+)\s+(Allhoff|Chuchian|Kane|Lum|Moody|Steele|Vardeman)", text)
+        if m:
+            cust = m.group(2)
+        else:
+            # Fallback: last substantial capitalized word before "Kitchen" or address
+            m2 = re.search(r"([A-Z][a-z]{3,})\s+(?:Kitchen|Bathroom|Primary|Estimated|Address)", text)
+            if m2 and m2.group(1).lower() not in ("name", "job", "customer"):
+                cust = m2.group(1)
     # Start date
     start = "2027-01-04"
     date_match = re.search(r"Estimated Start Date\s*([0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4})", text, re.I)
@@ -335,7 +332,7 @@ if is_admin:
             cust, start, phases, sample = extract_from_pdf(uploaded.getvalue())
             if phases:
                 # Force unique name if extraction failed
-                if cust == "Uploaded" or not cust:
+                if cust in ("Uploaded", "", None) or cust.lower() == "uploaded":
                     cust = f"Uploaded_{len(st.session_state.projects)+1}"
                 proj = next((p for p in st.session_state.projects if p["name"].lower() == cust.lower()), None)
                 if not proj:
