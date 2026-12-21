@@ -337,6 +337,22 @@ if is_admin:
                 st.warning("Those dates were already holidays")
             st.rerun()
 
+        # Manage existing holidays
+        if st.session_state.holidays:
+            st.write("---")
+            st.write("**Existing Holidays**")
+            # Group by name for easier editing
+            from collections import defaultdict
+            by_name = defaultdict(list)
+            for h in st.session_state.holidays:
+                by_name[h["name"]].append(h["date"])
+            for name, dates in sorted(by_name.items()):
+                dates_sorted = sorted(dates)
+                st.write(f"**{name}**: {dates_sorted[0]} to {dates_sorted[-1]} ({len(dates)} day(s))")
+                if st.button(f"Delete {name}", key=f"del_{name}"):
+                    st.session_state.holidays = [h for h in st.session_state.holidays if h["name"] != name]
+                    st.rerun()
+
         st.subheader("Add Phase")
         cust_names = [p["name"] for p in st.session_state.projects]
         new_cust = st.text_input("Customer (existing or new)")
